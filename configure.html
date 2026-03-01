@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html style="background-image: url(<%=MANIFEST.background%>);">
+<head>
+   <meta charset="utf-8">
+   <title>Your IPTV - Stremio Addon</title>
+   <link rel="shortcut icon" href="<%=MANIFEST.logo%>" type="image/x-icon">
+   <link href="https://fonts.googleapis.com/css?family=Open+Sans:400,600,700&display=swap" rel="stylesheet">
+   <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+   <style>
+* { box-sizing: border-box; }
+body, html { margin: 0; }
+html {
+   background-size: cover;
+   background-position: center center;
+   background-repeat: repeat-y;
+}
+body {
+   display: flex;
+   background-color: transparent;
+   font-family: 'Open Sans', Arial, sans-serif;
+   color: white;
+}
+h1 { font-size: 4.5vh; font-weight: 700; }
+h2 { font-size: 2.2vh; font-weight: normal; font-style: italic; opacity: 0.8; }
+h3 { font-size: 2.2vh; }
+h1, h2, h3, p, label { margin: 0; text-shadow: 0 0 1vh rgba(0,0,0,0.15); }
+p { font-size: 1.60vh; }
+ul { font-size: 1.75vh; margin: 0; margin-top: 1vh; padding-left: 3vh; }
+a { color: lightblue; }
+a.install-link { text-decoration: none; }
+button {
+   border: 0; outline: 0; color: white; background: #8A5AAB;
+   padding: 1.2vh 3.5vh; margin: auto; text-align: center;
+   font-family: 'Open Sans', Arial, sans-serif; font-size: 2.2vh; font-weight: 600;
+   cursor: pointer; display: block;
+   box-shadow: 0 0.5vh 1vh rgba(0,0,0,0.2);
+   transition: box-shadow 0.1s ease-in-out;
+}
+button:hover { box-shadow: none; }
+button:active { box-shadow: 0 0 0 0.5vh white inset; }
+#addon {
+   width: 90vh; margin: auto;
+   padding: 5% 10%;
+   background: rgba(0,0,0,0.60);
+}
+.logo { height: 14vh; width: 14vh; margin: auto; margin-bottom: 3vh; }
+.logo img { width: 100%; }
+.name, .version { display: inline-block; vertical-align: top; }
+.name { line-height: 5vh; }
+.version { position: absolute; line-height: 5vh; margin-left: 1vh; opacity: 0.8; }
+.separator { margin-bottom: 4vh; }
+.label { font-size: 2.2vh; font-weight: 600; padding: 0; line-height: inherit; }
+.input {
+   height: 4.5vh; width: 100%; margin: auto; margin-bottom: 10px;
+   padding: 6px 12px; border-radius: 0; outline: 0; color: #333;
+   background-color: #fff; box-shadow: 0 0.5vh 1vh rgba(0,0,0,0.2);
+   border: 0.5vh solid #8a5aab;
+}
+.provider-section {
+   background: rgba(138,90,171,0.2); padding: 2vh; margin-bottom: 2vh;
+   border-radius: 1vh; position: relative;
+}
+.provider-section.primary { border: 0.3vh solid #8A5AAB; }
+.provider-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1vh; }
+.provider-title { font-size: 2vh; font-weight: 600; }
+.provider-badge { font-size: 1.4vh; background: #8A5AAB; padding: 0.3vh 1vh; border-radius: 0.5vh; }
+.remove-provider { background: #e74c3c; padding: 0.5vh 1.5vh; font-size: 1.6vh; }
+.add-provider { background: #27ae60; margin-bottom: 2vh; }
+.small-input { height: 3.5vh; font-size: 1.6vh; }
+.small-label { font-size: 1.8vh; }
+.timezone-row { display: flex; align-items: center; gap: 1vh; }
+.timezone-row label { flex: 0 0 auto; }
+.timezone-row select { flex: 1; }
+
+/* Secondary provider note */
+.secondary-note {
+   font-size: 1.5vh; opacity: 0.7; font-style: italic;
+   margin-top: 1vh; padding: 0.8vh 1vh;
+   background: rgba(255,255,255,0.05); border-radius: 0.4vh;
+   border-left: 3px solid rgba(138,90,171,0.5);
+}
+
+/* Category picker (primary only) */
+.load-categories-btn {
+   background: #2980b9; padding: 0.8vh 2vh;
+   font-size: 1.6vh; margin: 1vh 0 0 0; width: 100%;
+}
+.load-categories-btn:disabled { background: #555; cursor: not-allowed; }
+.categories-section { margin-top: 1.5vh; display: none; }
+.categories-section.visible { display: block; }
+.categories-label {
+   font-size: 1.8vh; font-weight: 600; margin-bottom: 1vh;
+   display: flex; justify-content: space-between; align-items: center;
+}
+.categories-actions { display: flex; gap: 1vh; }
+.categories-select-all, .categories-clear-all {
+   background: #555; padding: 0.4vh 1.2vh; font-size: 1.4vh;
+   cursor: pointer; border: none; color: white; border-radius: 0.3vh;
+}
+.categories-grid {
+   display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.6vh;
+   max-height: 30vh; overflow-y: auto; background: rgba(0,0,0,0.3);
+   padding: 1vh; border-radius: 0.5vh;
+   border: 1px solid rgba(138,90,171,0.4);
+}
+.category-item {
+   display: flex; align-items: center; gap: 0.6vh;
+   padding: 0.4vh 0.6vh; border-radius: 0.3vh; cursor: pointer;
+   transition: background 0.1s;
+}
+.category-item:hover { background: rgba(138,90,171,0.3); }
+.category-item input[type="checkbox"] {
+   width: 1.6vh; height: 1.6vh; cursor: pointer;
+   accent-color: #8A5AAB; flex-shrink: 0;
+}
+.category-item label {
+   font-size: 1.5vh; cursor: pointer; text-shadow: none;
+   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.categories-hint { font-size: 1.4vh; opacity: 0.7; margin-top: 0.6vh; font-style: italic; }
+.categories-loading { text-align: center; padding: 2vh; font-size: 1.6vh; opacity: 0.7; }
+.categories-error { color: #e74c3c; font-size: 1.5vh; margin-top: 0.5vh; }
+   </style>
+</head>
+<body>
+   <div id="addon">
+      <div class="logo"><img src="<%=MANIFEST.logo%>"></div>
+      <h1 class="name"><%=MANIFEST.name%></h1>
+      <h2 class="version"><%=MANIFEST.version%></h2>
+      <h2 class="description"><%=MANIFEST.description%></h2>
+      <div class="separator"></div>
+
+      <h3 class="gives">This addon has more:</h3>
+      <ul><li>Movies</li><li>Series</li><li>TV</li></ul>
+      <div class="separator"></div>
+
+      <p>ℹ️ You will need an IPTV subscription in order to use this addon. Free M3U lists are not supported❗</p>
+      <p>💡 <strong>Multi-Provider Support:</strong> Add multiple providers. Channels from additional providers will be merged with the primary provider's groups based on channel name matching.</p>
+      <div class="separator"></div>
+
+      <div id="providers-container"></div>
+
+      <button class="add-provider" onclick="addProvider()">+ Add Another Provider</button>
+      <div class="separator"></div>
+
+      <a id="installLink" class="install-link" href="#">
+         <button onclick="generateInstallLink()">INSTALL</button>
+      </a>
+      <div class="separator"></div>
+
+      <div id="installLinkInfo">
+         <p>ℹ️ If the installation button doesn't work, paste the URL into the Stremio addon search bar:
+            <a href="https://user-images.githubusercontent.com/1777923/43146711-65a33ccc-8f6a-11e8-978e-4c69640e63e3.png" target="_blank">(Tutorial)</a><br>
+            <input type="text" class="input" id="installURL" readonly>
+            <button onclick="generateInstallLink(); copy('installURL'); return false;" title="Copy to clipboard">📋</button>
+         </p>
+      </div>
+      <div class="separator"></div>
+   </div>
+
+   <script>
+      var providerCount = 0;
+
+      function encode(userData) {
+         return btoa(JSON.stringify(userData)).replace(/\+/g, '-').replace(/\//g, '_').split('=')[0];
+      }
+
+      function copy(id) {
+         document.getElementById(id).select();
+         document.execCommand("copy");
+      }
+
+      function timezoneOptions(data) {
+         var zones = [
+            ['UTC', 'UTC'],
+            ['America/New_York', 'Eastern Time (ET)'],
+            ['America/Chicago', 'Central Time (CT)'],
+            ['America/Denver', 'Mountain Time (MT)'],
+            ['America/Los_Angeles', 'Pacific Time (PT)'],
+            ['Europe/London', 'London'],
+            ['Europe/Paris', 'Paris'],
+            ['Asia/Tokyo', 'Tokyo'],
+         ];
+         return zones.map(function(z) {
+            var sel = (!data && z[0] === 'UTC') || (data && data.timezone === z[0]) ? ' selected' : '';
+            return '<option value="' + z[0] + '"' + sel + '>' + z[1] + '</option>';
+         }).join('');
+      }
+
+      function addProvider(data) {
+         providerCount++;
+         var n = providerCount;
+         var isPrimary = n === 1;
+         var container = document.getElementById('providers-container');
+
+         var section = document.createElement('div');
+         section.className = 'provider-section' + (isPrimary ? ' primary' : '');
+         section.id = 'provider-' + n;
+
+         var header = isPrimary
+            ? '<span class="provider-badge">PRIMARY</span>'
+            : '<button class="remove-provider" onclick="removeProvider(' + n + ')">Remove</button>';
+
+         // Secondary providers get a simple note instead of the category picker
+         var extraHTML = isPrimary ? `
+            <button class="load-categories-btn" id="load-btn-1" onclick="loadCategories()">
+               📺 Load Live TV Categories
+            </button>
+            <div class="categories-section" id="categories-section-1">
+               <div class="categories-label">
+                  <span>Select Live TV categories to show in Stremio:</span>
+                  <div class="categories-actions">
+                     <button class="categories-select-all" onclick="selectAllCategories()">Select All</button>
+                     <button class="categories-clear-all" onclick="clearAllCategories()">Clear All</button>
+                  </div>
+               </div>
+               <div class="categories-grid" id="categories-grid-1"></div>
+               <p class="categories-hint">💡 Leave all unchecked to show every category (default).</p>
+            </div>
+         ` : `
+            <p class="secondary-note">📡 Additional provider — all channels will be matched and merged with the primary provider automatically. No extra configuration needed.</p>
+         `;
+
+         section.innerHTML =
+            '<div class="provider-header">' +
+               '<span class="provider-title">Provider ' + n + '</span>' +
+               header +
+            '</div>' +
+            '<label class="label small-label">DNS:PORT</label>' +
+            '<input type="text" id="dnsport-' + n + '" class="input small-input" placeholder="http://url_here.com:port" value="' + (data && data.BaseURL ? data.BaseURL : '') + '">' +
+            '<label class="label small-label">Username:</label>' +
+            '<input type="text" id="username-' + n + '" class="input small-input" placeholder="Your Username" value="' + (data && data.username ? data.username : '') + '">' +
+            '<label class="label small-label">Password:</label>' +
+            '<input type="password" id="password-' + n + '" class="input small-input" placeholder="Your Password" value="' + (data && data.password ? data.password : '') + '">' +
+            '<div class="timezone-row">' +
+               '<label class="label small-label">Time Zone:</label>' +
+               '<select id="timezone-' + n + '" class="input small-input">' + timezoneOptions(data) + '</select>' +
+            '</div>' +
+            extraHTML;
+
+         container.appendChild(section);
+
+         // Restore saved category selection for primary provider
+         if (isPrimary && data && data.allowedCategories && data.allowedCategories.length > 0) {
+            autoRestoreCategories(data.BaseURL, data.username, data.password, data.allowedCategories);
+         }
+      }
+
+      function removeProvider(id) {
+         var el = document.getElementById('provider-' + id);
+         if (el) el.remove();
+      }
+
+      // ── Category helpers (primary only) ──────────────────────
+
+      async function loadCategories() {
+         var btn = document.getElementById('load-btn-1');
+         var grid = document.getElementById('categories-grid-1');
+         var section = document.getElementById('categories-section-1');
+
+         var baseURL = document.getElementById('dnsport-1').value.trim();
+         var username = document.getElementById('username-1').value.trim();
+         var password = document.getElementById('password-1').value.trim();
+
+         if (!baseURL || !username || !password) {
+            alert('Please fill in DNS:PORT, Username and Password first.');
+            return;
+         }
+
+         btn.disabled = true;
+         btn.textContent = '⏳ Loading...';
+         grid.innerHTML = '<div class="categories-loading">Fetching categories from your provider...</div>';
+         section.classList.add('visible');
+
+         try {
+            var res = await fetch(
+               '/api/categories?baseURL=' + encodeURIComponent(baseURL) +
+               '&username=' + encodeURIComponent(username) +
+               '&password=' + encodeURIComponent(password)
+            );
+            var data = await res.json();
+
+            if (data.error) {
+               grid.innerHTML = '<div class="categories-error">❌ ' + data.error + '</div>';
+               btn.textContent = '🔄 Retry';
+               btn.disabled = false;
+               return;
+            }
+
+            renderCategories(data.categories, []);
+            btn.textContent = '🔄 Reload Categories';
+         } catch (e) {
+            grid.innerHTML = '<div class="categories-error">❌ Failed to reach provider. Check credentials.</div>';
+            btn.textContent = '🔄 Retry';
+         }
+
+         btn.disabled = false;
+      }
+
+      async function autoRestoreCategories(baseURL, username, password, selectedCategories) {
+         if (!baseURL || !username || !password) return;
+         try {
+            var res = await fetch(
+               '/api/categories?baseURL=' + encodeURIComponent(baseURL) +
+               '&username=' + encodeURIComponent(username) +
+               '&password=' + encodeURIComponent(password)
+            );
+            var data = await res.json();
+            if (!data.error) {
+               document.getElementById('categories-section-1').classList.add('visible');
+               renderCategories(data.categories, selectedCategories);
+               document.getElementById('load-btn-1').textContent = '🔄 Reload Categories';
+            }
+         } catch (e) { /* silently fail */ }
+      }
+
+      function renderCategories(categories, preSelected) {
+         var grid = document.getElementById('categories-grid-1');
+         grid.innerHTML = '';
+         categories.forEach(function(cat) {
+            var isChecked = preSelected.length === 0 || preSelected.includes(cat);
+            var cbId = 'cat-' + cat.replace(/[^a-zA-Z0-9]/g, '_');
+            var item = document.createElement('div');
+            item.className = 'category-item';
+            item.innerHTML =
+               '<input type="checkbox" id="' + cbId + '" value="' + cat + '" ' + (isChecked ? 'checked' : '') + '>' +
+               '<label for="' + cbId + '" title="' + cat + '">' + cat + '</label>';
+            grid.appendChild(item);
+         });
+      }
+
+      function selectAllCategories() {
+         document.querySelectorAll('#categories-grid-1 input[type="checkbox"]')
+            .forEach(function(cb) { cb.checked = true; });
+      }
+
+      function clearAllCategories() {
+         document.querySelectorAll('#categories-grid-1 input[type="checkbox"]')
+            .forEach(function(cb) { cb.checked = false; });
+      }
+
+      function getSelectedCategories() {
+         var grid = document.getElementById('categories-grid-1');
+         if (!grid) return [];
+         var all = grid.querySelectorAll('input[type="checkbox"]');
+         var checked = Array.from(grid.querySelectorAll('input[type="checkbox"]:checked')).map(function(cb) { return cb.value; });
+         if (all.length === 0 || checked.length === all.length) return []; // all = show all = empty
+         return checked;
+      }
+
+      // ── Provider collection ───────────────────────────────────
+
+      function collectProviders() {
+         var providers = [];
+         for (var i = 1; i <= providerCount; i++) {
+            if (!document.getElementById('provider-' + i)) continue;
+            var BaseURL = document.getElementById('dnsport-' + i).value.trim();
+            var username = document.getElementById('username-' + i).value.trim();
+            var password = document.getElementById('password-' + i).value.trim();
+            var timezone = document.getElementById('timezone-' + i).value.trim() || 'UTC';
+            if (!BaseURL || !username || !password) continue;
+            var provider = { BaseURL, username, password, timezone };
+            // Only primary gets allowedCategories
+            if (i === 1) {
+               var cats = getSelectedCategories();
+               if (cats.length > 0) provider.allowedCategories = cats;
+            }
+            providers.push(provider);
+         }
+         return providers;
+      }
+
+      function generateInstallLink() {
+         var providers = collectProviders();
+         if (providers.length === 0) { alert("Please add at least one provider!"); return; }
+         for (var i = 0; i < providers.length; i++) {
+            if (!providers[i].BaseURL.includes("http")) {
+               alert("Provider " + (i + 1) + ": Please indicate http or https!");
+               return;
+            }
+         }
+         var params = providers.length === 1 ? providers[0] : { providers: providers };
+         var conf = encode(params);
+         document.getElementById('installLink').href = 'stremio://' + window.location.host + '/' + conf + '/manifest.json';
+         document.getElementById('installURL').value = window.location.protocol + '//' + window.location.host + '/' + conf + '/manifest.json';
+      }
+
+      addProvider();
+   </script>
+</body>
+</html>
